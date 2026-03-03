@@ -1,0 +1,92 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">📚</div>
+      <h1>Create Account</h1>
+      <p>Join the library community</p>
+    </div>
+
+    <form #regForm="ngForm" (ngSubmit)="onSubmit(regForm)" novalidate>
+
+      <!-- Row 1: Full Name + Username -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input id="fullName" name="fullName" [(ngModel)]="fullName"
+            #fullNameCtrl="ngModel" required placeholder="Your full name"
+            class="form-input" [class.error]="fullNameCtrl.touched && fullNameCtrl.invalid" />
+          @if (fullNameCtrl.touched && fullNameCtrl.errors?.['required']) {
+            <span class="field-error">Required</span>
+          }
+        </div>
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input id="username" name="username" [(ngModel)]="username"
+            #usernameCtrl="ngModel" required minlength="3" placeholder="Choose a username"
+            class="form-input" [class.error]="usernameCtrl.touched && usernameCtrl.invalid" />
+          @if (usernameCtrl.touched && usernameCtrl.errors?.['required']) {
+            <span class="field-error">Required</span>
+          }
+          @if (usernameCtrl.touched && usernameCtrl.errors?.['minlength']) {
+            <span class="field-error">Min 3 characters</span>
+          }
+        </div>
+      </div>
+
+      <!-- Row 2: Email + Password -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" type="email" name="email" [(ngModel)]="email"
+            #emailCtrl="ngModel" required email placeholder="your@email.com"
+            class="form-input" [class.error]="emailCtrl.touched && emailCtrl.invalid" />
+          @if (emailCtrl.touched && emailCtrl.errors?.['required']) {
+            <span class="field-error">Required</span>
+          }
+          @if (emailCtrl.touched && emailCtrl.errors?.['email']) {
+            <span class="field-error">Invalid email</span>
+          }
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" type="password" name="password" [(ngModel)]="password"
+            #passwordCtrl="ngModel" required minlength="6" placeholder="Min 6 characters"
+            class="form-input" [class.error]="passwordCtrl.touched && passwordCtrl.invalid" />
+          @if (passwordCtrl.touched && passwordCtrl.errors?.['required']) {
+            <span class="field-error">Required</span>
+          }
+          @if (passwordCtrl.touched && passwordCtrl.errors?.['minlength']) {
+            <span class="field-error">Min 6 characters</span>
+          }
+        </div>
+      </div>
+
+      <!-- Row 3: Phone + Address -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phone">Phone <span class="optional-label">(optional)</span></label>
+          <input id="phone" type="tel" name="phone" [(ngModel)]="phone"
+            placeholder="+1 555 000 0000" class="form-input" />
+        </div>
+        <div class="form-group">
+          <label for="address">Address <span class="optional-label">(optional)</span></label>
+          <input id="address" name="address" [(ngModel)]="address"
+            placeholder="Your address" class="form-input" />
+        </div>
+      </div>
+
+      @if (errorMsg) {
+        <div class="alert-error">{{ errorMsg }}</div>
+      }
+
+      <button type="submit" class="btn-primary" [disabled]="regForm.invalid || loading">
+        @if (loading) { <span>Creating account…</span> } @else { <span>Create Account</span> }
+      </button>
+
+    </form>
+
+    <p class="auth-footer">
+      Already have an account? <a routerLink="/auth/login">Sign in</a>
+    </p>
+  </div>
+</div>

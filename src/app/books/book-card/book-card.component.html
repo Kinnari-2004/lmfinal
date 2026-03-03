@@ -1,0 +1,39 @@
+<div
+  class="book-card"
+  [appHighlight]="'#f5f3ff'"
+  [class.unavailable]="isUnavailable"
+>
+  <a [routerLink]="['/books', book.id]" class="card-link">
+    <div class="book-cover" [style.background]="getCoverColor()">
+      @if (book.coverImage) {
+        <img [src]="book.coverImage" [alt]="book.title" class="cover-img" />
+      } @else {
+        <span class="cover-icon">📖</span>
+      }
+      @if (isUnavailable) {
+        <div class="unavailable-badge">Unavailable</div>
+      }
+    </div>
+
+    <div class="book-info">
+      <span class="book-category">{{ book.category | titlecase }}</span>
+      <h3 class="book-title">{{ book.title }}</h3>
+      <p class="book-desc">{{ book.body | truncate:100 }}</p>
+
+      <div class="book-meta">
+        <span class="copies" [ngClass]="{ 'copies-low': book.availableCopies <= 1, 'copies-none': isUnavailable }">
+          {{ book.availableCopies }}/{{ book.totalCopies }} copies
+        </span>
+        @if (book.publishedYear) {
+          <span class="year">{{ book.publishedYear }}</span>
+        }
+      </div>
+    </div>
+  </a>
+
+  @if (canBorrow && !isUnavailable) {
+    <button class="btn-borrow" (click)="onBorrow()">
+      Borrow
+    </button>
+  }
+</div>

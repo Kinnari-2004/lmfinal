@@ -1,0 +1,66 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">📚</div>
+      <h1>Welcome Back</h1>
+      <p>Sign in to your library account</p>
+    </div>
+
+    <form #loginForm="ngForm" (ngSubmit)="onSubmit(loginForm)" novalidate>
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          name="username"
+          [(ngModel)]="username"
+          #usernameCtrl="ngModel"
+          required
+          minlength="3"
+          placeholder="Enter your username"
+          class="form-input"
+          [class.error]="usernameCtrl.touched && usernameCtrl.invalid"
+        />
+        @if (usernameCtrl.touched && usernameCtrl.errors?.['required']) {
+          <span class="field-error">Username is required</span>
+        }
+        @if (usernameCtrl.touched && usernameCtrl.errors?.['minlength']) {
+          <span class="field-error">Username must be at least 3 characters</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          #passwordCtrl="ngModel"
+          required
+          minlength="6"
+          placeholder="Enter your password"
+          class="form-input"
+          [class.error]="passwordCtrl.touched && passwordCtrl.invalid"
+        />
+        @if (passwordCtrl.touched && passwordCtrl.errors?.['required']) {
+          <span class="field-error">Password is required</span>
+        }
+        @if (passwordCtrl.touched && passwordCtrl.errors?.['minlength']) {
+          <span class="field-error">Password must be at least 6 characters</span>
+        }
+      </div>
+
+      @if (errorMsg) {
+        <div class="alert-error">{{ errorMsg }}</div>
+      }
+
+      <button type="submit" class="btn-primary full-width" [disabled]="loginForm.invalid || loading">
+        @if (loading) { <span>Signing in…</span> } @else { <span>Sign In</span> }
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Don't have an account? <a routerLink="/auth/register">Register</a>
+    </p>
+  </div>
+</div>

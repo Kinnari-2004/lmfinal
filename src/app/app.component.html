@@ -1,0 +1,38 @@
+<nav class="navbar">
+  <a routerLink="/books" class="nav-brand">
+    <span class="brand-icon">📚</span>
+    <span class="brand-text">LibraryMS</span>
+  </a>
+
+  <div class="nav-links">
+    <a routerLink="/books" routerLinkActive="active" [routerLinkActiveOptions]="{exact: false}">Catalogue</a>
+
+    @if (isLoggedIn && !isLibrarian) {
+      <a routerLink="/my-books" routerLinkActive="active">My Books</a>
+    }
+
+    <ng-container *appRole="'librarian'">
+      <a routerLink="/librarian" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/librarian/books" routerLinkActive="active">Manage Books</a>
+      <a routerLink="/librarian/users" routerLinkActive="active">Users</a>
+    </ng-container>
+  </div>
+
+  <div class="nav-user">
+    @if (isLoggedIn) {
+      <span class="user-greeting">
+        <span class="user-avatar">{{ currentUser?.fullName?.charAt(0) | uppercase }}</span>
+        {{ currentUser?.fullName }}
+        @if (isLibrarian) { <span class="librarian-tag">Librarian</span> }
+      </span>
+      <button class="btn-logout" (click)="logout()">Logout</button>
+    } @else {
+      <a routerLink="/auth/login" class="btn-nav-login">Sign In</a>
+      <a routerLink="/auth/register" class="btn-primary-sm">Register</a>
+    }
+  </div>
+</nav>
+
+<main class="main-content">
+  <router-outlet />
+</main>

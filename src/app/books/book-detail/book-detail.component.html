@@ -1,0 +1,89 @@
+<div class="page-container">
+  <a routerLink="/books" class="back-link">← Back to Catalogue</a>
+
+  @if (loading) {
+    <app-loading-spinner />
+  } @else if (error) {
+    <div class="alert-error">{{ error }}</div>
+  } @else if (book) {
+
+    <div class="detail-card">
+
+      <!-- Hero: cover + info -->
+      <div class="detail-hero">
+
+        <div class="detail-cover-wrap">
+          @if (book.coverImage) {
+            <img [src]="book.coverImage" [alt]="book.title" class="detail-cover-img" />
+          } @else {
+            <div class="cover-placeholder-detail">📖</div>
+          }
+        </div>
+
+        <div class="detail-info-wrap">
+          <span class="detail-category">{{ book.category | titlecase }}</span>
+          <h1 class="detail-title">{{ book.title }}</h1>
+
+          <div class="detail-chips">
+            @if (book.isbn) {
+              <span class="chip"><span class="chip-icon">🔖</span> ISBN: {{ book.isbn }}</span>
+            }
+            @if (book.publishedYear) {
+              <span class="chip"><span class="chip-icon">📅</span> Published {{ book.publishedYear }}</span>
+            }
+            <span class="chip"><span class="chip-icon">📋</span> Added {{ book.addedDate | date:'MMM d, y' }}</span>
+          </div>
+
+          <div class="avail-pill" [class.yes]="book.availableCopies > 0" [class.no]="book.availableCopies === 0">
+            <span class="avail-dot" [class.yes]="book.availableCopies > 0" [class.no]="book.availableCopies === 0"></span>
+            {{ book.availableCopies }} of {{ book.totalCopies }} copies available
+          </div>
+
+          @if (successMsg) {
+            <div class="alert-success">{{ successMsg }}</div>
+          }
+
+          @if (isLoggedIn && book.availableCopies > 0 && !successMsg) {
+            <button class="borrow-btn" (click)="showBorrow = true">
+              📚 Borrow This Book
+            </button>
+          }
+        </div>
+
+      </div>
+
+      <!-- Description -->
+      <div class="detail-desc-strip">
+        <div class="detail-desc-label">About this book</div>
+        <p class="detail-desc-text">{{ book.body }}</p>
+      </div>
+
+      <!-- Footer stats -->
+      <div class="detail-footer">
+        <div class="footer-stat">
+          <span class="footer-stat-num">{{ book.totalCopies }}</span>
+          <span class="footer-stat-lbl">Total Copies</span>
+        </div>
+        <div class="footer-stat">
+          <span class="footer-stat-num" style="color:var(--success)">{{ book.availableCopies }}</span>
+          <span class="footer-stat-lbl">Available</span>
+        </div>
+        <div class="footer-stat">
+          <span class="footer-stat-num" style="color:var(--primary)">{{ book.issuedCopies }}</span>
+          <span class="footer-stat-lbl">On Loan</span>
+        </div>
+      </div>
+
+    </div>
+  }
+</div>
+
+@if (showBorrow && book) {
+  <app-confirm-dialog
+    [message]="'Borrow: ' + book.title"
+    (confirmed)="confirmBorrow()"
+    (cancelled)="showBorrow = false"
+  >
+    <p>This book will be due in 14 days.</p>
+  </app-confirm-dialog>
+}

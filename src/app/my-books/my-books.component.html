@@ -1,0 +1,253 @@
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="mybooks-header">
+    <div>
+      <h1>My Books</h1>
+      <p>Welcome back, <strong>{{ currentUser?.fullName }}</strong></p>
+    </div>
+    @if (currentUser) {
+      <div class="header-stats">
+        <div class="hstat">
+          <span class="hstat-num">{{ issues.length }}</span>
+          <span class="hstat-lbl">Active</span>
+        </div>
+        <div class="hstat">
+          <span class="hstat-num">{{ allIssues.length }}</span>
+          <span class="hstat-lbl">Total</span>
+        </div>
+        @if (fines && fines.unpaidFines > 0) {
+          <div class="hstat danger">
+            <span class="hstat-num">{{ fines.unpaidFines | currency }}</span>
+            <span class="hstat-lbl">Unpaid</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (successMsg) { <div class="alert-success">{{ successMsg }}</div> }
+  @if (error)      { <div class="alert-error">{{ error }}</div> }
+
+  @if (loading) {
+    <app-loading-spinner />
+  } @else {
+
+    <!-- ═══ FINES SECTION ═══ -->
+    @if (fines && fines.unpaidFines > 0) {
+      <section class="section-card fines-section">
+        <div class="section-header">
+          <h2>⚠️ Outstanding Fines</h2>
+          <span class="section-count danger-count">{{ fines.unpaidIssuesCount }}</span>
+        </div>
+
+        <!-- Summary row -->
+        <div class="fines-summary-row">
+          <div class="fine-summary-stat">
+            <span class="fine-stat-label">Total Unpaid</span>
+            <span class="fine-stat-value danger">{{ fines.unpaidFines | currency }}</span>
+          </div>
+          <div class="fine-summary-stat">
+            <span class="fine-stat-label">Already Paid</span>
+            <span class="fine-stat-value success">{{ fines.paidFines | currency }}</span>
+          </div>
+          <div class="fine-summary-stat">
+            <span class="fine-stat-label">Lifetime Total</span>
+            <span class="fine-stat-value">{{ fines.totalFines | currency }}</span>
+          </div>
+          <button class="btn-danger" [disabled]="payingAllFines || !hasPayableFines" (click)="payAllFines()">
+            {{ payingAllFines ? 'Processing…' : 'Pay All Fines' }}
+          </button>
+        </div>
+
+        <!-- Per-issue fine breakdown -->
+        @if (fines.issuesWithFines && fines.issuesWithFines.length > 0) {
+          <div class="fine-items-list">
+            @for (fineItem of fines.issuesWithFines; track trackByIssueId($index, fineItem)) {
+              <div class="fine-item-row" [class.fine-paid-row]="fineItem.finePaid">
+                <div class="fine-item-info">
+                  <span class="fine-item-book">{{ fineItem.bookTitle }}</span>
+                  <span class="fine-item-amount">{{ fineItem.fineAmount | currency }}</span>
+                  @if (fineItem.finePaid) {
+                    <span class="fine-paid-badge">✓ Paid</span>
+                  } @else {
+                    <span class="fine-unpaid-badge">Unpaid</span>
+                  }
+                </div>
+                @if (!fineItem.finePaid) {
+                  @if (fineItem.isLive) {
+                    <span class="fine-live-note">↩ Return book to pay</span>
+                  } @else {
+                    <button class="btn-sm btn-primary" (click)="payFineTarget = fineItem">
+                      Pay {{ fineItem.fineAmount | currency }}
+                    </button>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <!-- ═══ ACTIVE LOANS ═══ -->
+    <section class="section-card">
+      <div class="section-header">
+        <h2>Active Loans</h2>
+        @if (issues.length > 0) {
+          <span class="section-count">{{ issues.length }}</span>
+        }
+      </div>
+
+      @if (issues.length === 0) {
+        <div class="empty-state-inline">
+          <span>📭</span>
+          <p>No active loans. <a routerLink="/books">Browse the catalogue</a> to borrow a book.</p>
+        </div>
+      } @else {
+        <div class="loan-cards">
+          @for (issue of issues; track trackById($index, issue)) {
+            <div class="loan-card" [class.loan-overdue]="issue.status === 'overdue'">
+
+              <!-- Status stripe -->
+              <div class="loan-stripe" [class.stripe-overdue]="issue.status === 'overdue'" [class.stripe-issued]="issue.status === 'issued'"></div>
+
+              <div class="loan-body">
+                <div class="loan-top">
+                  <div class="loan-title-block">
+                    <h3 class="loan-title">{{ issue.book?.title ?? 'Book #' + issue.bookId }}</h3>
+                    @if (issue.book?.isbn) {
+                      <span class="loan-isbn">ISBN: {{ issue.book!.isbn }}</span>
+                    }
+                  </div>
+                  <span class="status-badge" [ngClass]="getStatusClass(issue)">
+                    {{ issue | overdueStatus }}
+                  </span>
+                </div>
+
+                <div class="loan-meta">
+                  <div class="loan-meta-item">
+                    <span class="meta-label">Issued</span>
+                    <span class="meta-value">{{ issue.issueDate | date:'MMM d, y' }}</span>
+                  </div>
+                  <div class="loan-meta-item" [class.meta-danger]="issue.status === 'overdue'">
+                    <span class="meta-label">Due Date</span>
+                    <span class="meta-value">{{ issue.dueDate | date:'MMM d, y' }}</span>
+                  </div>
+                  <div class="loan-meta-item">
+                    <span class="meta-label">Renewals</span>
+                    <span class="meta-value">{{ issue.renewalCount }}/{{ issue.maxRenewals }} used</span>
+                  </div>
+                  @if (issue.fineAmount > 0) {
+                    <div class="loan-meta-item meta-danger">
+                      <span class="meta-label">Fine</span>
+                      <span class="meta-value">{{ issue.fineAmount | currency }} {{ issue.finePaid ? '(paid)' : '(unpaid)' }}</span>
+                    </div>
+                  }
+                </div>
+
+                <!-- Due countdown -->
+                <div class="due-countdown" [class.countdown-overdue]="issue.status === 'overdue'">
+                  <span class="countdown-icon">{{ issue.status === 'overdue' ? '🔴' : '🕐' }}</span>
+                  <span>{{ issue.dueDate | daysUntil }}</span>
+                </div>
+
+                <div class="loan-actions">
+                  <button class="btn-sm btn-outline" (click)="returnTarget = issue">
+                    ↩ Return
+                  </button>
+                  @if (issue.status !== 'overdue' && issue.renewalCount < issue.maxRenewals) {
+                    <button class="btn-sm btn-primary" (click)="renewTarget = issue">
+                      🔄 Renew &nbsp;<span class="renew-left">{{ issue.maxRenewals - issue.renewalCount }} left</span>
+                    </button>
+                  }
+                  @if (issue.status === 'overdue') {
+                    <span class="overdue-note">⚠ Renewals unavailable while overdue</span>
+                  }
+                  @if (issue.renewalCount >= issue.maxRenewals && issue.status !== 'overdue') {
+                    <span class="overdue-note">Max renewals reached</span>
+                  }
+                </div>
+              </div>
+
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- ═══ LOAN HISTORY ═══ -->
+    <section class="section-card">
+      <div class="section-header">
+        <h2>Loan History</h2>
+        @if (allIssues.length > 0) {
+          <span class="section-count">{{ allIssues.length }}</span>
+        }
+      </div>
+
+      @if (allIssues.length === 0) {
+        <div class="empty-state-inline">
+          <span>📋</span>
+          <p>No loan history yet.</p>
+        </div>
+      } @else {
+        <div class="history-list">
+          @for (issue of allIssues; track trackById($index, issue)) {
+            <div class="history-row" [class.history-overdue]="issue.status === 'overdue'" [class.history-returned]="issue.status === 'returned'">
+              <div class="history-dot" [class.dot-returned]="issue.status === 'returned'" [class.dot-overdue]="issue.status === 'overdue'" [class.dot-issued]="issue.status === 'issued'"></div>
+              <div class="history-info">
+                <strong>{{ issue.book?.title ?? 'Book #' + issue.bookId }}</strong>
+                <span>
+                  Issued {{ issue.issueDate | date:'MMM d, y' }}
+                  @if (issue.returnDate) { · Returned {{ issue.returnDate | date:'MMM d, y' }} }
+                </span>
+              </div>
+              <div class="history-right">
+                <span class="status-badge" [ngClass]="getStatusClass(issue)">{{ issue | overdueStatus }}</span>
+                @if (issue.fineAmount > 0) {
+                  <span class="fine-tag" [class.fine-paid]="issue.finePaid">
+                    {{ issue.fineAmount | currency }} {{ issue.finePaid ? '✓ paid' : 'unpaid' }}
+                  </span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+  }
+</div>
+
+<!-- Return Dialog -->
+@if (returnTarget) {
+  <app-confirm-dialog
+    [message]="'Return: ' + (returnTarget.book?.title ?? 'book')"
+    (confirmed)="confirmReturn()"
+    (cancelled)="returnTarget = null"
+  >
+    <p>Please ensure you have the physical book ready to hand in. Any overdue fine will be calculated automatically.</p>
+  </app-confirm-dialog>
+}
+
+<!-- Renew Dialog -->
+@if (renewTarget) {
+  <app-confirm-dialog
+    [message]="'Renew: ' + (renewTarget.book?.title ?? 'book')"
+    (confirmed)="confirmRenew()"
+    (cancelled)="renewTarget = null"
+  >
+    <p>This will extend your due date by 7 days. You have {{ renewTarget.maxRenewals - renewTarget.renewalCount }} renewal(s) remaining.</p>
+  </app-confirm-dialog>
+}
+
+<!-- Pay Individual Fine Dialog -->
+@if (payFineTarget) {
+  <app-confirm-dialog
+    [message]="'Pay Fine: ' + payFineTarget.bookTitle"
+    (confirmed)="confirmPayFine()"
+    (cancelled)="payFineTarget = null"
+  >
+    <p>You are about to pay a fine of <strong>{{ payFineTarget.fineAmount | currency }}</strong> for "{{ payFineTarget.bookTitle }}".</p>
+  </app-confirm-dialog>
+}

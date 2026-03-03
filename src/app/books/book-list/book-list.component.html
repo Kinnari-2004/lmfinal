@@ -1,0 +1,58 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Book Catalogue</h1>
+    <p>Discover and borrow from our collection</p>
+  </div>
+
+  <div class="filters-bar">
+    <input
+      #searchInput
+      type="text"
+      placeholder="Search by title or ISBN…"
+      class="search-input"
+    />
+    <select class="select-input" (change)="onCategoryChange($any($event.target).value)">
+      <option value="">All Categories</option>
+      @for (cat of categories; track cat) {
+        <option [value]="cat">{{ cat | titlecase }}</option>
+      }
+    </select>
+  </div>
+
+  @if (successMsg) {
+    <div class="alert-success">{{ successMsg }}</div>
+  }
+
+  @if (error) {
+    <div class="alert-error">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <app-loading-spinner />
+  } @else {
+    <div class="books-grid">
+      @for (book of (books$ | async) ?? []; track trackById($index, book)) {
+        <app-book-card
+          [book]="book"
+          [canBorrow]="isLoggedIn"
+          (borrowClicked)="onBorrow($event)"
+        />
+      } @empty {
+        <div class="empty-state">
+          <span>📚</span>
+          <p>No books found</p>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (borrowTarget) {
+  <app-confirm-dialog
+    [message]="'Borrow: ' + borrowTarget.title"
+    (confirmed)="confirmBorrow()"
+    (cancelled)="borrowTarget = null"
+  >
+    <p>This book will be due in 14 days.</p>
+  </app-confirm-dialog>
+}

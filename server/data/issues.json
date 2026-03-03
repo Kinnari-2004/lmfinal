@@ -1,0 +1,37 @@
+{
+  "issues": [
+    {
+      "id": 1000,
+      "bookId": 1,
+      "userId": 104,
+      "issueDate": "2026-03-03T09:08:52.166Z",
+      "dueDate": "2026-03-17T09:08:52.166Z",
+      "returnDate": "2026-03-03T10:30:19.384Z",
+      "status": "returned",
+      "issuedBy": "Kinnari",
+      "returnedTo": "Kinnari",
+      "fineAmount": 0,
+      "finePaid": false,
+      "renewalCount": 0,
+      "maxRenewals": 2,
+      "notes": ""
+    },
+    {
+      "id": 1001,
+      "bookId": 11,
+      "userId": 104,
+      "issueDate": "2026-03-03T10:30:09.202Z",
+      "dueDate": "2026-03-17T10:30:09.202Z",
+      "returnDate": null,
+      "status": "issued",
+      "issuedBy": "Kinnari",
+      "returnedTo": null,
+      "fineAmount": 0,
+      "finePaid": false,
+      "renewalCount": 0,
+      "maxRenewals": 2,
+      "notes": ""
+    }
+  ],
+  "nextId": 1002
+}
